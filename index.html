@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dimmi la verità</title>
+<meta name="claude:search" content="Gioco di domande e shot in italiano, stile gioco di carte per conoscersi. Si scelgono categorie e numeri, si aprono i quadratini, si aggiungono domande proprie. Grafica scura in glassmorphism.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--g:rgba(255,255,255,.08);--l:rgba(255,255,255,.2);--a:#1565c0;--b:#00838f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html{background:#08061a}
+body{min-height:100vh;color:#f8f6ff;font-family:'Bricolage Grotesque',system-ui,sans-serif}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:75vmax;height:75vmax;border-radius:50%;filter:blur(30px);opacity:.45;transition:opacity .3s}
+body::before{top:-22vmax;left:-25vmax;background:radial-gradient(circle,var(--a) 20%,transparent 68%)}
+body::after{bottom:-28vmax;right:-25vmax;background:radial-gradient(circle,var(--b) 20%,transparent 68%)}
+main{max-width:40rem;margin:auto;padding:1.5rem 1rem 3rem}
+h1{font-size:clamp(2.6rem,12vw,4.5rem);line-height:.95;letter-spacing:-.03em;margin-bottom:1.2rem}
+h2{font-size:1.15rem;margin:1.4rem 0 .6rem}
+.glass,button,input,select,textarea,dialog{border:1px solid #ffffff26;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.glass{background:#ffffff12;border-radius:26px;padding:1.2rem}
+.turn{margin-top:.8rem;text-align:center;font-size:1.2rem}
+.x2{display:inline-block;font-size:3rem;font-weight:800;color:#ffd166}
+button,input,select,textarea{font:inherit;color:inherit;background:#ffffff14;border-radius:16px;padding:.8rem}
+button{cursor:pointer}
+option{color:#000}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[aria-pressed=true],.main{background:linear-gradient(135deg,var(--a),var(--b));font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.cat{text-align:left}.cat small{display:block;opacity:.8}
+.num{display:grid;grid-template-columns:3.5rem 1fr 3.5rem;gap:.5rem;margin-bottom:.7rem}
+.num label{grid-column:1/-1}
+.num input{text-align:center;font-size:1.5rem;font-weight:800;min-width:0;width:100%}
+.wide{width:100%;margin-top:.7rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.6rem,1fr));gap:.5rem;margin-top:1rem}
+.sq{aspect-ratio:1;font-weight:800;font-size:1.2rem;padding:0}
+.sq{background:color-mix(in srgb,var(--a) 45%,#17132c)}
+#card[data-d='1']{background:linear-gradient(160deg,#0b4f8a,#0a2a4d)}
+#card[data-d='2']{background:linear-gradient(160deg,#5b2d91,#2c1650)}
+#card[data-d='3']{background:linear-gradient(160deg,#b02a1e,#5a1020)}
+.done{opacity:.35;cursor:default}
+dialog{width:min(92vw,27rem);max-height:90vh;margin:auto;padding:1.4rem;color:inherit;border-radius:28px;background:#17132cee}
+dialog::backdrop{background:#05030c99}
+dialog>*+*{margin-top:1rem}
+.big{font-size:clamp(1.5rem,7vw,2.1rem);font-weight:800;line-height:1.15}
+textarea,select{width:100%;margin-top:.5rem}
+li{display:flex;gap:.5rem;justify-content:space-between;align-items:center;margin-top:.5rem}
+ul{padding:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="people" class="glass">
+  <h1>Dimmi la verità</h1>
+  <h2>Chi gioca? Almeno tre persone</h2>
+  <div class="two"><input id="name" maxlength="20" aria-label="Nome" placeholder="Nome"><button id="addName">Aggiungi</button></div>
+  <ul id="names"></ul>
+  <button class="wide main" id="next">Avanti</button>
+</section>
+<section id="setup" class="glass" hidden>
+  <h1>Dimmi la verità</h1>
+  <button id="editNames">Modifica i nomi</button>
+  <h2>Scegli una o due categorie</h2>
+  <div class="two" id="cats"></div>
+  <div id="levels" hidden><h2>Che mix di domande?</h2><div class="three" id="lv"></div></div>
+  <h2>Quali numeri?</h2>
+  <div class="num"><label for="min">Minimo</label><button data-t="min" data-d="-1" aria-label="Diminuisci il minimo">−</button><input id="min" type="number" inputmode="numeric" value="1"><button data-t="min" data-d="1" aria-label="Aumenta il minimo">+</button></div>
+  <div class="num"><label for="max">Massimo</label><button data-t="max" data-d="-1" aria-label="Diminuisci il massimo">−</button><input id="max" type="number" inputmode="numeric" value="20"><button data-t="max" data-d="1" aria-label="Aumenta il massimo">+</button></div>
+  <p id="info" aria-live="polite"></p>
+  <button class="wide main" id="start">Inizia a giocare</button>
+  <button class="wide" id="openAdd">Aggiungi una domanda</button>
+</section>
+<section id="game" hidden>
+  <button class="menu">Menu principale</button>
+  <p class="glass turn" id="turn" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+</section>
+</main>
+
+<dialog id="card" aria-live="polite">
+  <p id="meta"></p>
+  <p class="x2" id="x2" hidden>x2</p>
+  <p class="big" id="text"></p>
+  <div id="ask"><button class="wide main" id="answered">Ho risposto</button><button class="wide close">Chiudi</button></div>
+  <div id="judge" hidden><p>La risposta è soddisfacente?</p><div class="two"><button id="yes">Sì</button><button id="no">No</button></div></div>
+  <div id="end" hidden><button class="wide main close">Avanti</button><button class="wide menu">Menu principale</button></div>
+</dialog>
+
+<dialog id="rules">
+  <p class="big" id="who"></p>
+  <div id="info0"><p id="rulesText"></p>
+  </div>
+  <button class="wide main close">Ce l’ho io</button>
+</dialog>
+
+<dialog id="addBox">
+  <p class="big">La tua domanda</p>
+  <textarea id="newQ" rows="3" maxlength="200" aria-label="Testo della domanda"></textarea>
+  <select id="newCat" aria-label="Categoria"></select>
+  <select id="newLv" aria-label="Difficoltà"><option value="1">Facile (x1)</option><option value="2">Media (x1)</option><option value="3">Difficile (x2)</option></select>
+  <button class="wide main" id="save">Salva domanda</button>
+  <p id="saved" aria-live="polite"></p>
+  <ul id="mine"></ul>
+  <button class="wide close">Chiudi</button>
+</dialog>
+
+<script src="questions.js"></script>
+<script>
+const CATS=[['Rompighiaccio','Sconosciuti in chill'],['Vecchie glorie','Amici di lunga data'],['Senza filtri','Vulnerabili e scomode'],['Colpo al cuore','Le più toste di tutte']];
+const $=id=>document.getElementById(id),all=s=>document.querySelectorAll(s);
+let sel=[0],level=2,mine=[],current=1,open_,players=[],asker,answerer;
+const boards={};
+try{players=JSON.parse(localStorage.getItem('players'))||[]}catch(e){}
+try{mine=JSON.parse(localStorage.getItem('mine'))||[]}catch(e){}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function button(parent,html,fn,cls=''){const b=document.createElement('button');b.className=cls;b.innerHTML=html;b.onclick=fn;$(parent).append(b);return b}
+function pool(){
+  const cats=sel[0]===3?[0,1,2]:sel;
+  const ok=d=>sel[0]===3?d===3:sel.length<2||d===level;
+  const own=mine.filter(m=>cats.includes(m.c)&&ok(m.d)).map(m=>[m.t,m.d]);
+  const base=cats.flatMap(c=>DOMANDE[c]).filter(q=>ok(q[1]));
+  return [...shuffle(own),...shuffle(base)];
+}
+CATS.forEach((c,i)=>button('cats',`${c[0]}<small>${c[1]}</small>`,()=>{
+  if(i===3||sel[0]===3)sel=[i];
+  else if(sel.includes(i)){if(sel.length>1)sel=sel.filter(x=>x!==i)}
+  else sel=[...sel,i].slice(-2);
+  paint();
+},'cat'));
+['Facili','Medie','Difficili'].forEach((n,i)=>button('lv',n,()=>{level=i+1;paint()}));
+const HUE=[['#1565c0','#00838f'],['#b45309','#a16207'],['#be123c','#86198f'],['#c2410c','#b91c1c']];
+const TONE=[['#1565c0','#00838f'],['#6d28d9','#a21caf'],['#c2410c','#b91c1c']];
+function paint(changed='max'){
+  const [a0,b0]=sel.length>1?TONE[level-1]:HUE[sel[0]];
+  document.documentElement.style.setProperty('--a',a0);document.documentElement.style.setProperty('--b',b0);
+  [...$('cats').children].forEach((b,i)=>b.setAttribute('aria-pressed',sel.includes(i)));
+  [...$('lv').children].forEach((b,i)=>b.setAttribute('aria-pressed',level===i+1));
+  $('levels').hidden=sel.length<2;
+  const top=Math.min(50,pool().length),fix=v=>Math.min(top,Math.max(1,Math.round(+v)||1));
+  let a=fix($('min').value),b=fix($('max').value);
+  if(a>b)changed==='max'?a=b:b=a;
+  $('min').value=a;$('max').value=b;
+  $('info').textContent=`${b-a+1} quadratini. Puoi usare i numeri da 1 a ${top}.`;
+}
+all('[data-t]').forEach(x=>x.onclick=()=>{const i=$(x.dataset.t);i.value=+i.value+ +x.dataset.d;paint(x.dataset.t)});
+['min','max'].forEach(id=>$(id).onchange=()=>paint(id));
+function step(name){['ask','judge','end'].forEach(s=>$(s).hidden=s!==name)}
+const rand=a=>a[Math.random()*a.length|0];
+function draw(){
+  answerer=rand(players.filter(p=>p!==answerer));
+  asker=rand(players.filter(p=>p!==answerer));
+  $('turn').textContent=`${answerer}, dimmi la verità`;
+  $('who').textContent=`${asker} prende il cell`;
+}
+$('start').onclick=()=>{
+  paint();
+  const a=+$('min').value,b=+$('max').value,key=sel.slice().sort()+(sel.length>1?'-'+level:'');
+  const done=boards[key]=boards[key]||new Map(),used=[...done.values()].map(q=>q[0]);
+  const deck=shuffle(pool().filter(q=>!used.includes(q[0])).slice(0,b-a+1));
+  $('grid').innerHTML='';
+  for(let n=a;n<=b;n++){
+    const q=done.get(n)||deck.pop();
+    const s=button('grid',n,()=>{
+      if(!q){return}
+      open_={done,n,q,s};current=q[1]===3?2:1;
+      $('meta').textContent=`${asker} chiede a ${answerer}`;
+      $('card').dataset.d=q[1];$('x2').hidden=current<2;$('text').textContent=q[0];step('ask');$('card').showModal();
+    },'sq');
+    if(done.has(n))mark(s);else if(!q)s.disabled=true;
+  }
+  const size=b-a+1,k=size<=3?1:size<=6?2:3;
+  $('rulesText').textContent=`Il vostro range va da ${a} a ${b}. A inizio turno chi chiede e chi risponde contano fino a tre e dicono insieme un numero del range. Se è lo stesso, chi risponde beve ${k} shot${k===3?', e il terzo lo sceglie il compagno di shot':''}.`;
+  draw();$('info0').hidden=false;$('setup').hidden=true;$('game').hidden=false;$('rules').showModal();scrollTo(0,0);
+};
+function mark(s){s.classList.add('done');s.disabled=true;s.textContent+=' ✓'}
+$('answered').onclick=()=>{step('judge');open_.done.set(open_.n,open_.q);mark(open_.s)};
+const end=t=>{$('x2').hidden=true;$('text').textContent=t;step('end')};
+$('yes').onclick=()=>end(`${rand(players.filter(p=>p!==asker&&p!==answerer))} beve ${current} shot.`);
+$('no').onclick=()=>end(`${answerer} beve ${current} shot.`);
+$('card').addEventListener('close',()=>{if(!$('end').hidden&&!$('game').hidden){draw();$('info0').hidden=true;$('rules').showModal()}});
+$('card').addEventListener('cancel',e=>{if($('ask').hidden)e.preventDefault()});
+function names(){
+  $('names').innerHTML='';
+  players.forEach((p,i)=>{const li=document.createElement('li'),t=document.createElement('span'),x=document.createElement('button');
+    t.textContent=p;x.textContent='Togli';x.onclick=()=>{players.splice(i,1);keep()};li.append(t,x);$('names').append(li)});
+  $('next').disabled=players.length<3;
+  $('next').textContent=players.length<3?`Mancano ${3-players.length} nomi`:'Avanti';
+}
+function keep(){try{localStorage.setItem('players',JSON.stringify(players))}catch(e){}names()}
+$('addName').onclick=()=>{const v=$('name').value.trim();if(v&&!players.includes(v)){players.push(v);keep()}$('name').value='';$('name').focus()};
+$('name').onkeydown=e=>{if(e.key==='Enter')$('addName').click()};
+$('next').onclick=()=>{$('people').hidden=true;$('setup').hidden=false;scrollTo(0,0)};
+$('editNames').onclick=()=>{$('setup').hidden=true;$('people').hidden=false};
+names();
+all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+all('.menu').forEach(b=>b.onclick=()=>{$('card').close();$('game').hidden=true;$('setup').hidden=false;paint()});
+CATS.slice(0,3).forEach((c,i)=>$('newCat').add(new Option(c[0],i)));
+function store(){try{localStorage.setItem('mine',JSON.stringify(mine))}catch(e){$('saved').textContent='Il browser non permette il salvataggio: resta fino alla chiusura.'}}
+function list(){
+  $('mine').innerHTML='';
+  mine.forEach((m,i)=>{const li=document.createElement('li'),s=document.createElement('span'),x=document.createElement('button');
+    s.textContent=m.t;x.textContent='Elimina';x.onclick=()=>{mine.splice(i,1);store();list();paint()};li.append(s,x);$('mine').append(li)});
+}
+$('openAdd').onclick=()=>{$('saved').textContent='';list();$('addBox').showModal()};
+$('save').onclick=()=>{
+  const t=$('newQ').value.trim();
+  if(!t){$('saved').textContent='Scrivi prima la domanda.';return}
+  mine.push({t,c:+$('newCat').value,d:+$('newLv').value});$('newQ').value='';$('saved').textContent='Domanda salvata.';store();list();paint();
+};
+paint();
+</script>
+</body>
+</html>
